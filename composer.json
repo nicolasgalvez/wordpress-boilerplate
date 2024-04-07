@@ -1,0 +1,57 @@
+{
+  "name": "launcbrigade/wordpress-boilerplate",
+  "repositories": [
+    {
+      "type": "package",
+      "package": {
+        "name": "example-org/example-plugin",
+        "version": "1",
+        "type": "wordpress-plugin",
+        "source": {
+          "url": "git@github.com:example-org/example-plugin.git",
+          "type": "git",
+          "reference": "main"
+        },
+        "extra": {
+          "installer-name": "example-plugin"
+        }
+      }
+    },
+    {
+      "type": "package",
+      "package": {
+        "name": "example-org/example-theme",
+        "version": "1",
+        "type": "wordpress-theme",
+        "source": {
+          "url": "git@github.com:example-org/example-theme.git",
+          "type": "git",
+          "reference": "main"
+        },
+        "extra": {
+          "installer-name": "example-theme"
+        }
+      }
+    }
+  ],
+  "require-dev": {
+    "example-org/example-plugin": "^1",
+    "example-org/example-theme": "^1",
+    "composer/installers": "^2.1"
+  },
+  "config": {
+    "allow-plugins": {
+      "composer/installers": true
+    }
+  },
+  "extra": {
+    "installer-paths": {
+      "public/wp-content/plugins/{$name}/": [
+        "type:wordpress-plugin"
+      ],
+      "public/wp-content/themes/{$name}/": [
+        "type:wordpress-theme"
+      ]
+    }
+  }
+}

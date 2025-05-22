@@ -1,57 +1,36 @@
 {
-  "name": "launcbrigade/wordpress-boilerplate",
-  "repositories": [
-    {
-      "type": "package",
-      "package": {
-        "name": "example-org/example-plugin",
-        "version": "1",
-        "type": "wordpress-plugin",
-        "source": {
-          "url": "git@github.com:example-org/example-plugin.git",
-          "type": "git",
-          "reference": "main"
-        },
-        "extra": {
-          "installer-name": "example-plugin"
+    "name": "helloworld/site",
+    "minimum-stability": "dev",
+    "autoload": {
+        "psr-4": {
+            "Helloworld\\Site\\": "src/"
         }
-      }
     },
-    {
-      "type": "package",
-      "package": {
-        "name": "example-org/example-theme",
-        "version": "1",
-        "type": "wordpress-theme",
-        "source": {
-          "url": "git@github.com:example-org/example-theme.git",
-          "type": "git",
-          "reference": "main"
-        },
-        "extra": {
-          "installer-name": "example-theme"
+    "require-dev": {
+        "nunomaduro/collision": "^5.0",
+        "phpunit/phpunit": "^9.3.3",
+        "squizlabs/php_codesniffer": "^3.0@dev",
+        "wp-coding-standards/wpcs": "^3.0"
+    },
+    "scripts": {
+        "phpcbf": "phpcbf -s --standard=./phpcs.xml",
+        "phpcs": "phpcs -s --standard=./phpcs.xml ",
+        "phpunit": "phpunit",
+        "test": [
+            "@lint",
+            "@phpunit"
+        ]
+    },
+    "authors": [
+        {
+            "name": "Nick Galvez",
+            "email": "264928+nicolasgalvez@users.noreply.github.com"
         }
-      }
+    ],
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        },
+        "sort-packages": true
     }
-  ],
-  "require-dev": {
-    "example-org/example-plugin": "^1",
-    "example-org/example-theme": "^1",
-    "composer/installers": "^2.1"
-  },
-  "config": {
-    "allow-plugins": {
-      "composer/installers": true
-    }
-  },
-  "extra": {
-    "installer-paths": {
-      "public/wp-content/plugins/{$name}/": [
-        "type:wordpress-plugin"
-      ],
-      "public/wp-content/themes/{$name}/": [
-        "type:wordpress-theme"
-      ]
-    }
-  }
 }

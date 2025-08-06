@@ -1,0 +1,4 @@
+name: example-site
+recipe: wordpress
+config:
+  php: '8.2'

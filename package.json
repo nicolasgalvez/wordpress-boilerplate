@@ -1,51 +1,47 @@
 {
-  "name": "procyon-creative/wordpress-boilerplate",
-  "type": "module",
-  "config": {
-    "port": "3000",
-    "themeName": "procyon",
-    "themePath": "public/wp-content/themes/$npm_package_config_themeName",
-    "testPath": "./test",
-    "binPath": "./bin",
-    "scriptsPath": "$npm_package_config_binPath/scripts"
+  "name": "wordpress-boilerplate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WordPress site boilerplate",
+  "license": "GPL-2.0-or-later",
+  "prettier": "@wordpress/prettier-config",
+  "engines": {
+    "node": ">=24"
   },
   "scripts": {
-    "axe": "axe https://localhost:$npm_package_config_port --chrome-options=\"ignore-certificate-errors\"",
-    "watch": "npm run watch -w $npm_package_config_themePath",
-    "test": "jest tests $TARGET_ENV",
-    "test:html": "bin/scripts/html-validator.js $TARGET_ENV",
-    "build": "npm run build --workspaces --if-present",
-    "build:theme": "composer run-script build",
-    "wp-env": "wp-env"
+    "prepare": "husky || true",
+    "lint": "npm run lint:js && npm run lint:style",
+    "lint:js": "wp-scripts lint-js e2e scripts playwright.config.js",
+    "lint:style": "wp-scripts lint-style \"public/wp-content/themes/kadence-child/**/*.{css,scss}\"",
+    "test": "npm run test:e2e",
+    "test:e2e": "playwright test --project=e2e",
+    "test:e2e:ui": "playwright test --project=e2e --ui",
+    "test:vrt": "playwright test --project=vrt",
+    "test:vrt:update": "playwright test --project=vrt --update-snapshots",
+    "qa:report": "qa-instructions show-report test-results/qa-report",
+    "compare:crawl": "NODE_EXTRA_CA_CERTS=\"$HOME/.lando/certs/LandoCA.crt\" node scripts/crawl-compare.js",
+    "compare:axe": "node scripts/axe-compare.js"
+  },
+  "lint-staged": {
+    "{public/wp-content/themes/kadence-child,tests}/**/*.php": "./vendor/bin/phpcs -s",
+    "{e2e,scripts}/**/*.{js,ts}": "wp-scripts lint-js --fix --",
+    "public/wp-content/themes/kadence-child/**/*.{css,scss}": "wp-scripts lint-style --fix --"
   },
   "devDependencies": {
-    "@axe-core/cli": "^4.4.4-alpha.298",
-    "@babel/polyfill": "^7.12.1",
-    "@hannohealth/jest-csv-reporter": "^1.0.0",
-    "@sprucelabs/jest-sheets-reporter": "^2.0.21",
-    "@wordpress/env": "^5.1.0",
-    "axe-core": "^4.4.3",
-    "babel-jest": "^29.3.1",
-    "dotenv": "^16.4.5",
-    "dotenv-cli": "^7.4.1",
-    "file-loader": "^6.2.0",
-    "google-spreadsheet": "^3.3.0",
-    "html-entities": "^2.3.3",
-    "html-validate": "^7.10.0",
-    "html-validator": "^6.0.1",
-    "inquirer": "^9.1.0",
-    "jest": "^27.5.1",
-    "jest-allresult-csv-reporter": "^1.0.0",
-    "jest-html-reporter": "^3.7.0",
-    "jest-image-snapshot": "^4.5.1",
-    "jest-stare": "^2.4.1",
-    "puppeteer": "^13.5.2",
-    "supertest": "^6.3.3",
-    "synchronous-promise": "^2.0.16",
-    "w3c-html-validator": "^1.1.2",
-    "procyon-cli": "github:nicolasgalvez/procyon-cli"
-  },
-  "workspaces": [
-    "$npm_package_config_themePath"
-  ]
+    "@axe-core/playwright": "^4.14.1",
+    "@commitlint/cli": "^21.2.3",
+    "@commitlint/config-conventional": "^21.2.3",
+    "@playwright/test": "^1.63.0",
+    "@procyon-creative/procyon-vrt": "^0.1.0",
+    "@procyon-creative/procyon-wp": "^1.1.1",
+    "@procyon-creative/qa-instructions": "^4.1.0",
+    "@wordpress/eslint-plugin": "^26.0.0",
+    "@wordpress/prettier-config": "^4.55.0",
+    "@wordpress/scripts": "^35.0.0",
+    "@wordpress/stylelint-config": "^25.0.0",
+    "dotenv": "^18.0.2",
+    "eslint": "^10.11.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.5.1"
+  }
 }

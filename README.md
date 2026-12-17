@@ -1,134 +1,88 @@
 # WordPress Boilerplate
 
-WARNING: this template is for demonstration purposes only. This is no longer in use.
+Starting point for a WordPress site: Lando, linting, tests, CI and a Kadence child theme. Only `public/wp-content/themes/` is tracked. Core, plugins and uploads are not, since clients often change plugins on the live site.
 
-This template is specific to the requirements of an organization with certain requirements.
+## New site
 
-Local development was done with localwp, or lando.dev.
+Requires [Lando](https://lando.dev), Node 24 and, for linting on the host, PHP 8.4 with Composer.
 
-The boilerplate must support importing projects from agencies of all skill levels, and thus needs to be general enough to support all kinds of weird setups.
-
-# Outline
-
-## Directories
-```
-Directory Structure
-├── root
-│   ├── .circleci - CircleCI configuration
-│   ├── .vscode - Debugger configuration
-│   ├── bin - tools and scripts !do not use, these are included for reference only!
-│   ├── config - configuration files
-│   ├── public - WordPress root
+```bash
+git clone git@github.com:nicolasgalvez/wordpress-boilerplate.git example.com
+cd example.com
+git remote rename origin upstream
+git remote add origin git@github.com:OWNER/example.com.git
 ```
 
-## Files
-```
-.lando.upstream.yml - Lando configuration based on Pantheon's Lando configuration
-composer.json - Composer configuration
-package.json - NPM configuration, used for testing tools, and to build the theme on CCI.
-```
+Then set these for the site:
 
-Root/
+| File | Change |
+|-|-|
+| `.lando.yml` | `name`, plus any setting that overrides the defaults in `.lando.upstream.yml`. Leave `.lando.upstream.yml` unchanged so upstream updates merge cleanly |
+| `.env` | Copy from `.env-example` and fill in the domains |
+| `wp-cli.local.yml` | `@live` and `@staging` aliases, inheriting `wp-cli.yml` (example in `wp-cli.yml`) |
+| `public/wp-content/themes/kadence-child/style.css` | Theme name |
+| `e2e/pages.js` | One page per theme template |
 
+Start it, with a fresh WordPress or a copy of an existing site:
 
-# Usage
-
-## New Projects
-
-Ensure you have access to clone items from the Launch Brigade organization.
-
-### Add boilerplate code
-
-1. If you are using local.dev, create a new site.
-1. Open a terminal and go up one level to the `app` folder in the site.
-1. Run `git init` to make a blank repo
-1. Then add this as the upstream: `git remote add upstream git@github.com:LaunchBrigade/wordpress-boilerplate.git`
-1. Add the upstream files to the project: `git pull upstream`
-
-### Add project specific code
-
-Now you can create a repo on gihub.com and follow the instructions to add the origin remote to this project. The convention I've been using is to name the repo `sitename.tld` for example: `jurassicpark.com`
-
-```
-git remote add origin git@github.com:LaunchBrigade/sitename.tld.git
-git push -u origin main
+```bash
+composer install
+npm install
+npx playwright install chromium
+lando start
+lando wp core download --skip-content
+lando wp config create --dbname=wordpress --dbuser=wordpress --dbpass=wordpress --dbhost=database
 ```
 
-## Existing Projects
+Run `npm install` on the host, not through `lando npm`. Playwright runs on the host, and `qa-instructions` depends on sharp, which installs a binary for one platform.
 
-1. If you are using local.dev, create a new site.
-2. Open a terminal and go up one level to the `app` folder in the site.
+## Pulling boilerplate updates into a site
 
-```
-git init
-git remote add origin git@github.com:LaunchBrigade/sitename.tld.git
-git remote add upstream git@github.com:LaunchBrigade/wordpress-boilerplate.git
-git pull origin main
+```bash
+git fetch upstream
+git merge upstream/main
 ```
 
-## Composer
-Run `composer install` to download the boilerplate themes nad plugins from github. Remove any your project doesn't need from the `require-dev` section. You don't have to remove the repository information.
+## Syncing and deploying
 
-## Database
-You can install the database by exporting the sql file from kinsta using your favorate tool or by running the script `bin/db.sh` once the .env file is setup.
+[`procyon-wp`](https://github.com/procyon-creative/procyon-wp) moves databases and files between environments. `npx procyon init` creates the site's config.
 
-## SSH config
-
-You need to add your SSH key to your kinsta account to enable passwordless login. Ideally we should be doing this on a per dev basis. No shared passwords.
-
-https://kinsta.com/help/connect-to-ssh/#how-to-connect-to-ssh-with-ssh-keys
-
-Get the SSH details from Kinsta and add an entry to your `~/.ssh/config` file
-
-```shell
-Host jurassicpark.kinsta.cloud
-  Hostname 192.168.1.1
-  User dennisnedry
-  Port 1993
-  IdentityFile ~/.ssh/cloudbrigade
+```bash
+npx procyon db pull staging
+npx procyon files pull staging uploads
+npx procyon files push staging themes --dry-run
+npx procyon files push staging themes
+npx procyon files rollback staging themes --list
 ```
 
-Now in the project's .env file you can add `jurassicpark.kinsta.cloud` to the `LIVE_SSH` value. See the .env-example file.
+A push shows a diff and backs up the remote copy first. Nothing deploys from CI.
 
-```
-# .env file
-LIVE_SSH="jurassicpark.kinsta.cloud"
-# The remote path on kinsta is always public
-REMOTE_PATH="public"
-```
+## Commands
 
-## Getting new upstream changes
+| Command | Does |
+|-|-|
+| `composer test` | phpcs and PHPUnit |
+| `composer phpcbf` | Fix PHP formatting |
+| `npm run lint` | ESLint and stylelint |
+| `npm run test:e2e` | Browser and accessibility tests |
+| `npm run test:vrt` | Visual regression tests |
+| `npm run compare:crawl` | Compare live and local content |
+| `npm run compare:axe` | Compare live and local accessibility |
+| `lando xdebug-on`, `lando xdebug-off` | Toggle Xdebug |
 
-```
- git fetch --all
+See [docs/testing.md](docs/testing.md) for the browser tests.
 
- ## merge changes from boilerplate
- git merge upstream/main
+## Agent skills
 
- ## merge changes from GitHub (origin remote)
- git merge origin/main
+The [WordPress agent skills](https://github.com/WordPress/agent-skills) are in `.agents/skills/`, pinned by `skills-lock.json`. Update them with `npx skills update --project`.
 
- ## Now you can push
-```
+## Overriding defaults
 
-## Plugins and Themes
+Keep upstream files unchanged so `git merge upstream/main` stays clean. Override them from a site file instead:
 
-Note: kinsta plugin can be installed from this link: https://kinsta.com/kinsta-tools/kinsta-mu-plugins.zip
-
-## CircleCi
-
-The default config is set up to push code to Kinsta. Add these variables to the project on app.circleci.com:
-
-### Project variables
-
-Get these from the Kinsta dashboard. Make sure to only add Staging info! You don't want to overwrite production each time someone pushes to main.
-
-```
- PORT # Staging port number!
- HOSTNAME # can be the IP
- USER # The SSH user
-```
-
-### Add the shared key to circleCI
-
-The setup is designed to use a shared key that has been uploaded under the main Kinsta account. You will need to upload the private key to Circle CI. Ask for the key on slack.
+| Default (upstream) | Site override |
+|-|-|
+| `.lando.upstream.yml` | `.lando.yml` |
+| `phpcs.xml.dist` | `phpcs.xml`, starting with `<rule ref="./phpcs.xml.dist"/>` |
+| `phpunit.xml.dist` | `phpunit.xml` |
+| `wp-cli.yml` | `wp-cli.local.yml` with `_: inherit: wp-cli.yml` |

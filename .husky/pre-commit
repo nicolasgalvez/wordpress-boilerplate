@@ -1,0 +1,9 @@
+# Refuse staged merge conflict markers.
+markers='^\+(<<<<<<< |=======$|>>>>>>> )'
+if git diff --cached --diff-filter=d | grep -qE "$markers"; then
+  echo "Error: merge conflict markers found in staged files."
+  git diff --cached --diff-filter=d | grep -nE "$markers" | head -20
+  exit 1
+fi
+
+npx lint-staged

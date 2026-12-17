@@ -1,4 +1,3 @@
-name: limitlessucdavis
-recipe: wordpress
-config:
-  php: '8.2'
+# Site settings. Defaults live in .lando.upstream.yml; anything set here
+# overrides them. Change `name` per site.
+name: wordpress-boilerplate

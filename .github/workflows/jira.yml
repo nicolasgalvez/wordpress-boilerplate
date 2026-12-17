@@ -1,0 +1,42 @@
+name: Jira
+
+# Links the boilerplate's own PRs to its Jira project, WSB. Sites that merge
+# upstream get this file, but the job only runs on the boilerplate repo.
+#
+# Cost rule: ONE job, one runner per event (every job bills a 1-min minimum).
+# No `synchronize` — pushes to an open PR don't need Jira churn; sync/QA
+# happen at open, Done at merge.
+on:
+  pull_request:
+    types: [opened, reopened, closed]
+
+jobs:
+  jira:
+    if: github.repository == 'nicolasgalvez/wordpress-boilerplate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Comment on every WSB ticket the PR references.
+      - uses: procyon-creative/jira-action-man@v2
+        if: github.event.action != 'closed'
+        with:
+          projects: "WSB"
+          from: "branch,title,commits,body"
+          post_to_jira: true
+          jira_comment_mode: update
+          jira_base_url: ${{ secrets.JIRA_BASE_URL }}
+          jira_email: ${{ secrets.JIRA_EMAIL }}
+          jira_api_token: ${{ secrets.JIRA_API_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Transition only the ticket the branch is named for. Reading the title,
+      # commits and body here would mark a ticket Done merely for being mentioned.
+      - uses: procyon-creative/jira-action-man@v2
+        if: github.event.action != 'closed' || github.event.pull_request.merged == true
+        with:
+          projects: "WSB"
+          from: "branch"
+          transition_to: ${{ github.event.pull_request.merged == true && 'Done' || 'QA' }}
+          jira_base_url: ${{ secrets.JIRA_BASE_URL }}
+          jira_email: ${{ secrets.JIRA_EMAIL }}
+          jira_api_token: ${{ secrets.JIRA_API_TOKEN }}

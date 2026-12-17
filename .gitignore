@@ -19,9 +19,6 @@ public/wp-content/themes/twentytwenty*
 /node_modules/
 /vendor/
 
-# Don't use the lock file since yarn or pnpm might be used
-/package-lock.json
-
 # Ignore log files and databases
 *.log
 *.sql
@@ -39,7 +36,16 @@ public/wp-content/themes/twentytwenty*
 *.tar.gz
 *.tgz
 
-# Test artifacts
-/jest-stare/
-/tests/results/
+# Test artifacts. VRT baselines in e2e/vrt-snapshots/ are tracked.
+/playwright-report/
+/playwright-results/
+/test-results/
+/e2e/.vrt-auth/
+.phpunit.result.cache
+
 .env
+.env.*
+.tmp
+
+# procyon-wp link file; points at ~/.procyon on this machine
+.procyon

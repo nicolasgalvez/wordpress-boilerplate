@@ -1,31 +1,25 @@
-name: launchpad
+# Boilerplate defaults. Lando merges this file before .lando.yml, so sites
+# get updates here from upstream and put their own settings in .lando.yml.
+name: wordpress-boilerplate
 recipe: wordpress
+keys: false
 config:
-  php: '8.0'
+  php: '8.4'
   via: nginx
   webroot: public
   database: mysql
   xdebug: false
-#  config:
-#      php: .vscode/php.ini
-keys: false
-#env_file:
-#  - .env
+  config:
+    php: config/php.ini
 services:
   node:
-    type: node:20
+    type: node:24
   appserver:
-#    config:
-#      php: config/php.ini # Use a custom php.ini file.
     overrides:
       environment:
-        XDEBUG_MODE: 'debug,develop,profile'
+        XDEBUG_MODE: 'debug,develop'
         PHP_IDE_CONFIG: "serverName=appserver"
         XDEBUG_SESSION_START: lando
-#  phpmyadmin:
-#    type: phpmyadmin
-#    hosts:
-#      - database
   mailhog:
     type: mailhog
     portforward: true
@@ -39,14 +33,10 @@ tooling:
   xdebug-on:
     service: appserver
     description: Enable Xdebug.
+    cmd: rm -f /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini && docker-php-ext-enable xdebug && pkill -o -USR2 php-fpm && echo "Xdebug enabled"
     user: root
-    cmd:
-      - docker-php-ext-enable xdebug && kill -USR2 $(pgrep -o php-fpm) > /dev/null || /etc/init.d/apache2 reload
-      - tput setaf 2 && echo "Xdebug On" && tput sgr 0 && echo
   xdebug-off:
     service: appserver
     description: Disable Xdebug.
+    cmd: rm -f /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini && pkill -o -USR2 php-fpm && echo "Xdebug disabled"
     user: root
-    cmd:
-      - rm /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini && kill -USR2 $(pgrep -o php-fpm) > /dev/null || /etc/init.d/apache2 reload
-      - tput setaf 1 && echo "Xdebug Off" && tput sgr 0 && echo

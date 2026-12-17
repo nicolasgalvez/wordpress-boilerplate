@@ -2,16 +2,16 @@
 
 ## General Guidelines
 
-1. Follow WordPress coding standards as defined in the `phpcs.xml` file in the repository.
+1. Follow WordPress coding standards as defined in `phpcs.xml.dist`, or `phpcs.xml` where a site overrides it.
 2. Use PHP for backend development and ensure compatibility with the latest WordPress version.
-3. Use JavaScript (preferably ES6+) for frontend interactions, and follow the ESLint rules defined in `.eslintrc`.
+3. Use JavaScript (preferably ES6+) for frontend interactions, and follow the ESLint rules defined in `eslint.config.js`.
 4. Avoid hardcoding URLs or paths; use WordPress functions like `get_template_directory_uri()` or `home_url()`.
 
 ## File Structure
 
-- Place custom themes in the `web/wp-content/themes/` directory.
-- Place custom plugins in the `web/wp-content/plugins/` directory.
-- Use the `web/wp-content/uploads/` directory for media uploads.
+- Place custom themes in the `public/wp-content/themes/` directory.
+- Place custom plugins in the `public/wp-content/plugins/` directory.
+- Use the `public/wp-content/uploads/` directory for media uploads.
 
 ## Theme Development
 

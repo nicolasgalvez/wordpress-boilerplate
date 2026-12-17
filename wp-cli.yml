@@ -1,3 +1,13 @@
-# WP CLI config for this project
-   path: public
-# Alias, add with `wp cli alias add @live --set-path=public --set-ssh=jurrasicpark.com --config=project
+---
+# Boilerplate defaults. Put the site's aliases in wp-cli.local.yml, which
+# WP-CLI reads in place of this file; inherit this one from it:
+#
+# _:
+#   inherit: wp-cli.yml
+# '@live':
+#   ssh: example.com
+#   path: /home/customer/www/example.com/public_html
+# '@staging':
+#   ssh: staging.example.com
+#   path: /home/customer/www/staging.example.com/public_html
+path: public

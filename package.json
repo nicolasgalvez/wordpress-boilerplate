@@ -35,7 +35,7 @@
     "@procyon-creative/procyon-vrt": "^0.1.0",
     "@procyon-creative/procyon-wp": "^1.1.1",
     "@procyon-creative/qa-instructions": "^4.1.0",
-    "@wordpress/eslint-plugin": "^26.0.0",
+    "@wordpress/eslint-plugin": "^29.0.0",
     "@wordpress/prettier-config": "^4.55.0",
     "@wordpress/scripts": "^35.0.0",
     "@wordpress/stylelint-config": "^25.0.0",

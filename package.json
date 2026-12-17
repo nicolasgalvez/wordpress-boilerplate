@@ -38,7 +38,7 @@
     "@wordpress/eslint-plugin": "^26.0.0",
     "@wordpress/prettier-config": "^4.55.0",
     "@wordpress/scripts": "^35.0.0",
-    "@wordpress/stylelint-config": "^25.0.0",
+    "@wordpress/stylelint-config": "^27.3.0",
     "dotenv": "^18.0.2",
     "eslint": "^10.11.0",
     "husky": "^9.1.7",
